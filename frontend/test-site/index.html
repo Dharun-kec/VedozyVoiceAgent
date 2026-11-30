@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>My Test Business</title>
+
+  <link rel="stylesheet" href="../dist/frontend.css" />
+</head>
+
+<body>
+  <header style="padding: 24px 8%; background: #14213d; color: white;">
+    <h1>My Test Business</h1>
+    <p>Testing the Vedozy customer engagement widget</p>
+  </header>
+
+  <main style="padding: 60px 8%; max-width: 900px;">
+    <h2>Welcome to our website</h2>
+
+    <p>
+      This is a sample external website. You should be able to browse
+      this page while using the Vedozy chat widget.
+    </p>
+
+    <p>
+      Click the chat launcher to start a conversation.
+    </p>
+  </main>
+
+  <script src="../dist/vedozy-widget.js"></script>
+
+  <script>
+    window.addEventListener("load", function () {
+      if (window.VedozyChat) {
+        window.VedozyChat.init({
+          businessName: "My Test Business",
+          primaryColor: "#3157d5",
+          welcomeMessage:
+            "Welcome to My Test Business! Tell us how we can help you today.",
+          position: "bottom-right"
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+google-genai
+fastapi
+uvicorn[standard]
+python-dotenv
+gspread
+google-auth
+pydantic
