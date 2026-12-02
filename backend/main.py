@@ -43,6 +43,10 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "https://vedozy.com"
+        "https://www.vedozy.com"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -71,16 +75,22 @@ class ChatStartRequest(BaseModel):
         max_length=10,
         pattern=r"^[6-9]\d{9}$"
     )
+
     message: str = Field(
         min_length=1,
         max_length=10000
     )
+
     phone_consent: bool = False
     whatsapp_consent: bool = False
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=10000)
+    message: str = Field(
+        min_length=1,
+        max_length=10000
+    )
+
     conversation_id: str | None = None
 
 
@@ -93,24 +103,82 @@ class ChatResponse(BaseModel):
 
 
 class LeadCreateRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-    phone: str = Field(default="", max_length=30)
-    company: str = Field(default="", max_length=200)
-    industry: str = Field(default="", max_length=100)
-    lead_source: str = Field(default="", max_length=100)
-    status: str = Field(default="New", max_length=50)
-    notes: str = Field(default="", max_length=2000)
-    conversation_id: str = Field(default="", max_length=100)
+    name: str = Field(
+        min_length=1,
+        max_length=200
+    )
+
+    phone: str = Field(
+        default="",
+        max_length=30
+    )
+
+    company: str = Field(
+        default="",
+        max_length=200
+    )
+
+    industry: str = Field(
+        default="",
+        max_length=100
+    )
+
+    lead_source: str = Field(
+        default="",
+        max_length=100
+    )
+
+    status: str = Field(
+        default="New",
+        max_length=50
+    )
+
+    notes: str = Field(
+        default="",
+        max_length=2000
+    )
+
+    conversation_id: str = Field(
+        default="",
+        max_length=100
+    )
 
 
 class LeadUpdateRequest(BaseModel):
-    name: str | None = Field(default=None, max_length=200)
-    phone: str | None = Field(default=None, max_length=30)
-    company: str | None = Field(default=None, max_length=200)
-    industry: str | None = Field(default=None, max_length=100)
-    lead_source: str | None = Field(default=None, max_length=100)
-    status: str | None = Field(default=None, max_length=50)
-    notes: str | None = Field(default=None, max_length=2000)
+    name: str | None = Field(
+        default=None,
+        max_length=200
+    )
+
+    phone: str | None = Field(
+        default=None,
+        max_length=30
+    )
+
+    company: str | None = Field(
+        default=None,
+        max_length=200
+    )
+
+    industry: str | None = Field(
+        default=None,
+        max_length=100
+    )
+
+    lead_source: str | None = Field(
+        default=None,
+        max_length=100
+    )
+
+    status: str | None = Field(
+        default=None,
+        max_length=50
+    )
+
+    notes: str | None = Field(
+        default=None,
+        max_length=2000
+    )
 
 
 # ==========================================
@@ -132,7 +200,9 @@ def get_fallback_conversation_title(history):
     if not first_customer_message:
         return "New conversation"
 
-    title = " ".join(first_customer_message.split())
+    title = " ".join(
+        first_customer_message.split()
+    )
 
     if len(title) > 60:
         title = title[:57].rsplit(" ", 1)[0] + "..."
@@ -175,7 +245,6 @@ def create_conversation_title(
             conversation_id
         )
 
-        # Attempt to save the fallback title.
         try:
 
             conversation_manager.store.update_conversation_title(
@@ -205,6 +274,7 @@ def get_conversation_title(conversation_id: str) -> str:
     )
 
     if conversation:
+
         saved_title = str(
             conversation.get("title") or ""
         ).strip()
@@ -230,26 +300,41 @@ def create_lead_if_qualified(conversation_id: str):
     )
 
     if not qualification:
+
         logger.info(
             "No qualification record found: %s",
             conversation_id
         )
+
         return None
 
-    name = str(qualification.get("name") or "").strip()
-    company = str(qualification.get("company") or "").strip()
-    industry = str(qualification.get("industry") or "").strip()
-    phone = str(qualification.get("phone") or "").strip()
+    name = str(
+        qualification.get("name") or ""
+    ).strip()
+
+    company = str(
+        qualification.get("company") or ""
+    ).strip()
+
+    industry = str(
+        qualification.get("industry") or ""
+    ).strip()
+
+    phone = str(
+        qualification.get("phone") or ""
+    ).strip()
 
     business_challenges = str(
         qualification.get("business_challenges") or ""
     ).strip()
 
     if not name or not company or not business_challenges:
+
         logger.info(
             "Lead criteria not yet met: %s",
             conversation_id
         )
+
         return None
 
     existing_lead = lead_store.get_lead_by_conversation_id(
@@ -257,10 +342,12 @@ def create_lead_if_qualified(conversation_id: str):
     )
 
     if existing_lead:
+
         logger.info(
             "Lead already exists for conversation: %s",
             conversation_id
         )
+
         return existing_lead
 
     notes_parts = [
@@ -280,7 +367,9 @@ def create_lead_if_qualified(conversation_id: str):
     }
 
     for label, value in optional_fields.items():
+
         if value and str(value).strip():
+
             notes_parts.append(
                 f"{label}: {str(value).strip()}"
             )
@@ -310,6 +399,7 @@ def create_lead_if_qualified(conversation_id: str):
 
 @app.get("/")
 def home():
+
     return {
         "status": "running",
         "message": "Vedozy AI backend is online"
@@ -322,6 +412,7 @@ def home():
 
 @app.get("/health")
 def health():
+
     return {
         "status": "healthy"
     }
@@ -353,12 +444,14 @@ def get_conversation(conversation_id: str):
         )
 
         if conversation is None:
+
             raise HTTPException(
                 status_code=404,
                 detail="Conversation not found."
             )
 
         if not conversation.get("title"):
+
             conversation["title"] = get_fallback_conversation_title(
                 conversation.get("messages", [])
             )
@@ -369,6 +462,7 @@ def get_conversation(conversation_id: str):
         raise
 
     except ValueError:
+
         raise HTTPException(
             status_code=404,
             detail="Conversation not found."
@@ -383,6 +477,7 @@ def delete_conversation(conversation_id: str):
     )
 
     if not deleted:
+
         raise HTTPException(
             status_code=404,
             detail="Conversation not found."
@@ -407,6 +502,7 @@ def get_customer_conversations(phone: str):
         )
 
         if len(normalized_phone) != 10:
+
             raise HTTPException(
                 status_code=400,
                 detail="Please provide a valid 10-digit mobile number."
@@ -456,12 +552,14 @@ def chat(request: ChatRequest):
             if not conversation_manager.conversation_exists(
                 conversation_id
             ):
+
                 raise HTTPException(
                     status_code=404,
                     detail="Conversation not found. Create a new conversation first."
                 )
 
         else:
+
             conversation_id = conversation_manager.create_conversation()
 
         # 2. RETRIEVE PREVIOUS HISTORY
@@ -576,6 +674,7 @@ def chat(request: ChatRequest):
             )
 
             if lead:
+
                 logger.info(
                     "Lead available for conversation: %s",
                     conversation_id
@@ -646,6 +745,7 @@ def start_chat(request: ChatStartRequest):
         )
 
         if existing is None:
+
             qualification_store.create_qualification(
                 conversation_id
             )
@@ -787,6 +887,7 @@ def get_lead(lead_id: str):
         lead = lead_store.get_lead(lead_id)
 
         if lead is None:
+
             raise HTTPException(
                 status_code=404,
                 detail="Lead not found."
@@ -825,12 +926,14 @@ def update_lead(
         )
 
         if not updates:
+
             raise HTTPException(
                 status_code=400,
                 detail="No updates provided."
             )
 
         if any(value is None for value in updates.values()):
+
             raise HTTPException(
                 status_code=400,
                 detail="Lead fields cannot be updated to null."
@@ -842,6 +945,7 @@ def update_lead(
         )
 
         if not updated:
+
             raise HTTPException(
                 status_code=404,
                 detail="Lead not found."
